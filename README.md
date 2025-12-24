@@ -4,7 +4,7 @@
 
 [Ссылка на GitHub Pages](https://Tsvil12.github.io/lab5-vue/)
 
-## 📋 Задачи
+## Задачи
 
 1. **Привет, Vue!** - Интерполяция и v-model
 2. **Реактивный счётчик** - ref и @click
