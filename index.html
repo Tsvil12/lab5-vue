@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue.js Лабораторная №5</title>
+    <!-- Подключаем Vue 3 через CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Подключаем стили -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 30px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #4a6fa5;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .task-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 5px solid #4a6fa5;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .task-number {
+            display: inline-block;
+            background: #4a6fa5;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .task-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .vue-component {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4a6fa5;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: #385d8a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .counter-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4a6fa5;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .task-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .task-item {
+            padding: 12px 15px;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        
+        .task-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+        
+        .user-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            margin-bottom: 10px;
+        }
+        
+        .time-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #4a6fa5, #6b93d6);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .greeting {
+            font-size: 1.5rem;
+            color: #4a6fa5;
+            text-align: center;
+            padding: 15px;
+            background: #e7f1ff;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .description {
+            padding: 15px;
+            background: #e7f1ff;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #4a6fa5;
+        }
+        
+        .math-result {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .math-box {
+            padding: 15px;
+            text-align: center;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .math-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4a6fa5;
+        }
+        
+        .math-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .task-instruction {
+            color: #6c757d;
+            font-size: 0.95rem;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #6c757d;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .tasks-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .math-result {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <header>
+            <h1><i class="fas fa-code"></i> Vue.js Лабораторная №5</h1>
+            <p class="subtitle">7 практических задач для освоения Vue 3</p>
+        </header>
+
+        <div class="tasks-grid">
+            <!-- ===== ЗАДАЧА 1: Привет, Vue! ===== -->
+            <div class="task-card">
+                <div class="task-number">1</div>
+                <h2 class="task-title"><i class="fas fa-hand-wave"></i> Привет, Vue!</h2>
+                <p class="task-instruction">Интерполяция и v-model: имя обновляется в реальном времени</p>
+                
+                <div class="vue-component">
+                    <div class="input-group">
+                        <label for="nameInput">Введите ваше имя:</label>
+                        <input 
+                            type="text" 
+                            id="nameInput" 
+                            v-model="name" 
+                            placeholder="Например: Александр"
+                        >
+                    </div>
+                    
+                    <div class="greeting" v-if="name">
+                        <i class="fas fa-comment"></i> Привет, <strong>{{ name }}</strong>! Добро пожаловать во Vue.js!
+                    </div>
+                    <div class="greeting" v-else>
+                        <i class="fas fa-question-circle"></i> Пожалуйста, введите ваше имя
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ЗАДАЧА 2: Реактивный счётчик ===== -->
+            <div class="task-card">
+                <div class="task-number">2</div>
+                <h2 class="task-title"><i class="fas fa-calculator"></i> Реактивный счётчик</h2>
+                <p class="task-instruction">ref и @click: счётчик увеличивается при каждом клике</p>
+                
+                <div class="vue-component">
+                    <div class="counter-display">
+                        {{ counter }}
+                    </div>
+                    
+                    <div style="text-align: center;">
+                        <button @click="incrementCounter" class="btn">
+                            <i class="fas fa-plus"></i> Увеличить счётчик
+                        </button>
+                        <button @click="resetCounter" class="btn btn-secondary" style="margin-left: 10px;">
+                            <i class="fas fa-redo"></i> Сбросить
+                        </button>
+                    </div>
+                    
+                    <p style="text-align: center; margin-top: 15px; color: #6c757d;">
+                        Нажатий: {{ counter }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- ===== ЗАДАЧА 3: Условный рендеринг ===== -->
+            <div class="task-card">
+                <div class="task-number">3</div>
+                <h2 class="task-title"><i class="fas fa-eye"></i> Условный рендеринг</h2>
+                <p class="task-instruction">v-if/v-show: описание показывается/скрывается</p>
+                
+                <div class="vue-component">
+                    <button @click="toggleDescription" class="btn">
+                        <i class="fas" :class="showDescription ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        {{ showDescription ? 'Скрыть описание' : 'Показать описание' }}
+                    </button>
+                    
+                    <div v-show="showDescription" class="description">
+                        <h3><i class="fas fa-info-circle"></i> Что такое Vue.js?</h3>
+                        <p>Vue.js — это прогрессивный JavaScript-фреймворк для создания пользовательских интерфейсов. Он разработан с нуля для постепенного внедрения и легко интегрируется с другими библиотеками или существующими проектами.</p>
+                        <p style="margin-top: 10px;">Vue сочетает в себе лучшие черты Angular и React: двустороннюю привязку данных, компонентный подход и виртуальный DOM.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ЗАДАЧА 4: Список элементов ===== -->
+            <div class="task-card">
+                <div class="task-number">4</div>
+                <h2 class="task-title"><i class="fas fa-list"></i> Список элементов</h2>
+                <p class="task-instruction">v-for и :key: отображение списка задач</p>
+                
+                <div class="vue-component">
+                    <div class="input-group">
+                        <label for="newTask">Добавить новую задачу:</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input 
+                                type="text" 
+                                id="newTask" 
+                                v-model="newTask" 
+                                placeholder="Введите задачу"
+                                @keyup.enter="addTask"
+                            >
+                            <button @click="addTask" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Добавить
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <ul class="task-list">
+                        <li v-for="(task, index) in tasks" :key="index" class="task-item">
+                            <span>
+                                <strong>#{{ index + 1 }}</strong> {{ task }}
+                            </span>
+                            <button @click="removeTask(index)" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.9rem;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <p v-if="tasks.length === 0" style="text-align: center; color: #6c757d; padding: 15px;">
+                        Список задач пуст. Добавьте первую задачу!
+                    </p>
+                </div>
+            </div>
+
+            <!-- ===== ЗАДАЧА 5: Мини-форма ===== -->
+            <div class="task-card">
+                <div class="task-number">5</div>
+                <h2 class="task-title"><i class="fas fa-user-plus"></i> Мини-форма</h2>
+                <p class="task-instruction">v-model и @submit.prevent: добавление пользователей</p>
+                
+                <div class="vue-component">
+                    <form @submit.prevent="addUser" class="input-group">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label for="userName">Имя:</label>
+                                <input 
+                                    type="text" 
+                                    id="userName" 
+                                    v-model="newUser.name" 
+                                    placeholder="Имя пользователя"
+                                    required
+                                >
+                            </div>
+                            <div>
+                                <label for="userAge">Возраст:</label>
+                                <input 
+                                    type="number" 
+                                    id="userAge" 
+                                    v-model="newUser.age" 
+                                    placeholder="Возраст"
+                                    min="1"
+                                    max="120"
+                                    required
+                                >
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i> Добавить пользователя
+                        </button>
+                    </form>
+                    
+                    <div v-if="users.length > 0" style="margin-top: 20px;">
+                        <h3 style="margin-bottom: 15px; color: #495057;">Добавленные пользователи:</h3>
+                        <div class="user-card" v-for="(user, index) in users" :key="user.id">
+                            <div>
+                                <strong>{{ user.name }}</strong>, {{ user.age }} лет
+                            </div>
+                            <button @click="removeUser(index)" class="btn btn-danger" style="padding: 5px 10px;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ЗАДАЧА 6: Вычисляемые свойства ===== -->
+            <div class="task-card">
+                <div class="task-number">6</div>
+                <h2 class="task-title"><i class="fas fa-square-root-alt"></i> Вычисляемые свойства</h2>
+                <p class="task-instruction">computed: автоматический расчёт квадрата и куба</p>
+                
+                <div class="vue-component">
+                    <div class="input-group">
+                        <label for="numberInput">Введите число:</label>
+                        <input 
+                            type="number" 
+                            id="numberInput" 
+                            v-model.number="inputNumber" 
+                            placeholder="Любое число"
+                            step="any"
+                        >
+                    </div>
+                    
+                    <div class="math-result">
+                        <div class="math-box">
+                            <div class="math-value">{{ inputNumber }}</div>
+                            <div class="math-label">Исходное число</div>
+                        </div>
+                        <div class="math-box">
+                            <div class="math-value">{{ square }}</div>
+                            <div class="math-label">Квадрат (x²)</div>
+                        </div>
+                        <div class="math-box">
+                            <div class="math-value">{{ cube }}</div>
+                            <div class="math-label">Куб (x³)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ЗАДАЧА 7: Watch и жизненный цикл ===== -->
+            <div class="task-card">
+                <div class="task-number">7</div>
+                <h2 class="task-title"><i class="fas fa-clock"></i> Watch и жизненный цикл</h2>
+                <p class="task-instruction">onMounted, watch: текущее время и приветствие</p>
+                
+                <div class="vue-component">
+                    <div class="time-display">
+                        {{ currentTime }}
+                    </div>
+                    
+                    <div class="greeting">
+                        <i class="fas" :class="greetingIcon"></i> {{ greetingMessage }}
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <h4 style="margin-bottom: 10px; color: #495057;"><i class="fas fa-info-circle"></i> Информация:</h4>
+                        <p>Часовой пояс: {{ timezone }}</p>
+                        <p>Текущий час: {{ currentHour }}</p>
+                        <p style="color: #6c757d; font-size: 0.9rem; margin-top: 10px;">
+                            <i class="fas fa-terminal"></i> Смотрите консоль браузера (F12) для логов watch
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Лабораторная работа №5 по Vue.js | Все 7 задач реализованы в одном HTML-файле</p>
+            <p style="margin-top: 5px;">Используется Vue 3 через CDN | {{ new Date().getFullYear() }}</p>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp, ref, computed, watch, onMounted } = Vue;
+        
+        createApp({
+            setup() {
+                // ===== ЗАДАЧА 1: Привет, Vue! =====
+                const name = ref('');
+                
+                // ===== ЗАДАЧА 2: Реактивный счётчик =====
+                const counter = ref(0);
+                const incrementCounter = () => {
+                    counter.value++;
+                };
+                const resetCounter = () => {
+                    counter.value = 0;
+                };
+                
+                // ===== ЗАДАЧА 3: Условный рендеринг =====
+                const showDescription = ref(false);
+                const toggleDescription = () => {
+                    showDescription.value = !showDescription.value;
+                };
+                
+                // ===== ЗАДАЧА 4: Список элементов =====
+                const tasks = ref([
+                    'Изучить основы Vue.js',
+                    'Практиковать реактивность',
+                    'Разобраться с компонентами',
+                    'Сделать лабораторную работу'
+                ]);
+                const newTask = ref('');
+                const addTask = () => {
+                    if (newTask.value.trim()) {
+                        tasks.value.push(newTask.value.trim());
+                        newTask.value = '';
+                    }
+                };
+                const removeTask = (index) => {
+                    tasks.value.splice(index, 1);
+                };
+                
+                // ===== ЗАДАЧА 5: Мини-форма =====
+                const users = ref([
+                    { id: 1, name: 'Анна', age: 25 },
+                    { id: 2, name: 'Иван', age: 30 },
+                    { id: 3, name: 'Мария', age: 22 }
+                ]);
+                const newUser = ref({
+                    name: '',
+                    age: ''
+                });
+                const addUser = () => {
+                    if (newUser.value.name && newUser.value.age) {
+                        users.value.push({
+                            id: Date.now(),
+                            name: newUser.value.name,
+                            age: parseInt(newUser.value.age)
+                        });
+                        newUser.value.name = '';
+                        newUser.value.age = '';
+                    }
+                };
+                const removeUser = (index) => {
+                    users.value.splice(index, 1);
+                };
+                
+                // ===== ЗАДАЧА 6: Вычисляемые свойства =====
+                const inputNumber = ref(5);
+                const square = computed(() => {
+                    return Math.pow(inputNumber.value, 2);
+                });
+                const cube = computed(() => {
+                    return Math.pow(inputNumber.value, 3);
+                });
+                
+                // ===== ЗАДАЧА 7: Watch и жизненный цикл =====
+                const currentTime = ref('');
+                const currentHour = ref(0);
+                const greetingMessage = ref('');
+                const greetingIcon = ref('fa-sun');
+                const timezone = ref('');
+                
+                // Функция обновления времени
+                const updateTime = () => {
+                    const now = new Date();
+                    currentTime.value = now.toLocaleTimeString('ru-RU');
+                    currentHour.value = now.getHours();
+                    timezone.value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                };
+                
+                // Определение приветствия по времени суток
+                const updateGreeting = () => {
+                    const hour = currentHour.value;
+                    
+                    if (hour >= 5 && hour < 12) {
+                        greetingMessage.value = 'Доброе утро!';
+                        greetingIcon.value = 'fa-sun';
+                    } else if (hour >= 12 && hour < 18) {
+                        greetingMessage.value = 'Добрый день!';
+                        greetingIcon.value = 'fa-sun';
+                    } else if (hour >= 18 && hour < 22) {
+                        greetingMessage.value = 'Добрый вечер!';
+                        greetingIcon.value = 'fa-moon';
+                    } else {
+                        greetingMessage.value = 'Доброй ночи!';
+                        greetingIcon.value = 'fa-moon';
+                    }
+                };
+                
+                // Наблюдатель за изменением часа
+                watch(currentHour, (newHour) => {
+                    console.log(`[Watch] Час изменился: ${newHour}:00`);
+                    updateGreeting();
+                });
+                
+                // Жизненный цикл
+                onMounted(() => {
+                    console.log('[onMounted] Компонент смонтирован');
+                    updateTime();
+                    updateGreeting();
+                    
+                    // Обновляем время каждую секунду
+                    setInterval(() => {
+                        updateTime();
+                    }, 1000);
+                });
+                
+                return {
+                    // Задача 1
+                    name,
+                    
+                    // Задача 2
+                    counter,
+                    incrementCounter,
+                    resetCounter,
+                    
+                    // Задача 3
+                    showDescription,
+                    toggleDescription,
+                    
+                    // Задача 4
+                    tasks,
+                    newTask,
+                    addTask,
+                    removeTask,
+                    
+                    // Задача 5
+                    users,
+                    newUser,
+                    addUser,
+                    removeUser,
+                    
+                    // Задача 6
+                    inputNumber,
+                    square,
+                    cube,
+                    
+                    // Задача 7
+                    currentTime,
+                    currentHour,
+                    greetingMessage,
+                    greetingIcon,
+                    timezone
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
